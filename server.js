@@ -1,6 +1,6 @@
 const express = require("express");
 const path = require("path");
-
+const bcrypt = require("bcrypt");
 const db = require("./database/nittanyDatabase");
 
 const app = express();
@@ -14,12 +14,10 @@ app.get("/api/test", (req, res) => {
   const result = db.prepare("SELECT COUNT(*) AS count FROM Users").get();
 
   res.json({
-    message: "Database successfully connected! LESFUGINGOOOOOO",
+    message: "Database successfully connected!",
     users: result.count,
   });
 });
-
-const bcrypt = require("bcrypt");
 
 app.post("/api/login", async (req, res) => {
   const { email, userPassword, userRole } = req.body;
