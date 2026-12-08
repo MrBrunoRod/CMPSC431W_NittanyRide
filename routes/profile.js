@@ -30,7 +30,7 @@ router.put("/profile", async (req, res) => {
         if (!user){
             return res.status(404).json({ message: "User not found. "});
         }
-        if (!fullName || phone) {
+        if (!fullName || !phone) {
             return res.status(400).json({ message: "Name and phone cannot be empty." });
         }
 
@@ -43,7 +43,10 @@ router.put("/profile", async (req, res) => {
                 if (!(await bcrypt.compare(currentPassword, user.userPassword))) {
                     return res.status(403).json({ message: "Current password is incorrect." });
                 }
-                passwordHash = await bcyrpt.hash(newPassword, 10);
+                if (newPassword === currentPassword) {
+                    return res.status(400).json({ message: "New password must be different from the current password." });
+                }
+                passwordHash = await bcrypt.hash(newPassword, 10);
             }
 
             db.prepare("UPDATE Users SET fullName = ?, phone = ?, userPassword = ? WHERE email = ?")

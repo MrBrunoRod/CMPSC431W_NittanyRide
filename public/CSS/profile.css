@@ -1,0 +1,13 @@
+.box { width: min(100%, 440px); }
+
+#profileSection h3 { margin-bottom: 8px; color: #252044; font-size: 18px; }
+#profileSection h4 { margin-top: 18px; color: #252044; font-size: 14px; }
+#profileSection label { display: block; margin-top: 12px; color: #333; font-size: 14px; font-weight: 700; }
+#profileSection input { display: block; width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cfcbe0; border-radius: 8px; font-size: 14px; }
+#profileSection input[readonly] { background: #eceff4; color: #555; }
+#profileSection .note { margin-top: 4px; font-size: 12px; font-weight: 400; color: #5b6475; }
+#profileSection button { width: 100%; margin-top: 16px; padding: 12px; background: #23057c; color: #fff; border: 0; border-radius: 9px; font-weight: 700; cursor: pointer; }
+#profileSection button:disabled { opacity: 0.5; cursor: not-allowed; }
+#profileMessage { min-height: 20px; margin-top: 12px; }
+#profileMessage.error { color: #b3261e; }
+#profileMessage.success { color: #1b7a3d; }

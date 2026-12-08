@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings</title>
     <script src="../JavaScript/settings.js" defer></script>
+    <script src="../JavaScript/profile.js" defer></script>
     <link rel="stylesheet" href="../CSS/settingsPage.css">
+    <link rel="stylesheet" href="../CSS/profile.css">
 </head>
 <body>
     <main class = "box">
@@ -14,7 +16,7 @@
             <label for="notifications">Email notifications</label>
             <input type="checkbox" id="notifications" checked>
         </section>
-        
+
         <section>
             <label for="car">Vehicle</label>
             <select id="car">
@@ -22,6 +24,34 @@
                 <option>SUV</option>
                 <option>Truck</option>
             </select>
+        </section>
+
+        <section id="profileSection">
+            <h3>Profile</h3>
+            <form id="profileForm">
+                <label for="profileEmail">Email</label>
+                <input id="profileEmail" readonly>
+                <p class="note">Your email is your user ID. To change it, ask Support Staff.</p>
+
+                <label for="profileRole">Role</label>
+                <input id="profileRole" readonly>
+
+                <label for="profileFullName">Full name</label>
+                <input id="profileFullName" required>
+
+                <label for="profilePhone">Phone</label>
+                <input id="profilePhone" type="tel" required>
+
+                <h4>Change password (optional)</h4>
+                <label for="profileCurrentPassword">Current password</label>
+                <input id="profileCurrentPassword" type="password" autocomplete="current-password">
+
+                <label for="profileNewPassword">New password (8+ characters)</label>
+                <input id="profileNewPassword" type="password" autocomplete="new-password">
+
+                <p id="profileMessage"></p>
+                <button type="submit">Save profile</button>
+            </form>
         </section>
 
         <nav aria-label="Main">
