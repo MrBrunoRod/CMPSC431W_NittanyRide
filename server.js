@@ -20,6 +20,39 @@ app.get("/api/test", (req, res) => {
   });
 });
 
+///offering
+//Handle requests for available offerings
+app.get("/api/offerings", (req, res) => {
+  const { categoryID } = req.query;
+//Return an error if categoryID is missing
+  if (!categoryID) {
+    return res.status(400).json({ message: "categoryID is required." });
+  }
+  if (categoryID !== "all" && (!/^\d+$/.test(categoryID) || Number(categoryID) < 1)) {
+    return res.status(400).json({ message: "categoryID must be a positive number or 'all'." });
+  }
+  //Build a query to retrieve offering and vehicle details 
+  const sql = `
+    SELECT o.offeringID, o.categoryID, c.categoryName, o.fareRate,
+           v.plateNumber, v.make, v.model, v.vehicleYear, v.color, v.seatCapacity
+    FROM Offering AS o
+    JOIN Vehicle AS v ON o.vehiclePlate = v.plateNumber
+    JOIN Category AS c ON o.categoryID = c.categoryID
+    WHERE o.offerStatus = 'open'
+  `;
+
+  try {
+    const results = categoryID === "all"
+      ? db.prepare(`${sql} ORDER BY o.offeringID`).all()
+      : db.prepare(`${sql} AND o.categoryID = ? ORDER BY o.offeringID`).all(Number(categoryID));
+    res.json(results);
+  } catch (error) {
+    console.error("Error fetching offerings:", error);
+    res.status(500).json({ message: "Could not fetch available offerings." });
+  }
+});
+//////
+
 app.post("/api/login", async (req, res) => {
   const { email, userPassword, userRole } = req.body;
 

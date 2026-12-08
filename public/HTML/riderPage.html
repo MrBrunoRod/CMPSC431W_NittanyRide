@@ -8,65 +8,94 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../CSS/riderPage.css">
+  <script src="../JavaScript/functionality.js" defer></script>
   <title>Rider Page</title>
 </head>
 
 <body>
 
   <main>
-    <section>
-      <div class = "mid">
-        <h2>Welcome User</h2>
+    <section class="ride-section">
+
+      <div class = "welcome-header">
+        <h2>Welcome to the NittanyRide</h2>
         <p>Rider · [user email here]</p>
-        <h2>Request a Ride</h2>
+        <h2></h2>
       </div>
 
       <form id="ride-request-form">
         <fieldset>
-          <legend>Ride details</legend>
+          <h2>Find your ride</h2>
 
-          <div>
-            <label for="pickup-location">Pickup location</label>
-            <input name="pickupLocation" id="pickup-location" type="text" required />
+          <div class = 'form-group'>
+            <label for="pickup-spot">Pickup spot</label>
+            <input name="pickupspot" id="pickup-spot" type="text" placeholder="Enter pickup spot" required />
           </div>
 
-          <div>
-            <label for="dropoff-location">Drop-off location</label>
-            <input name="dropoffLocation" id="dropoff-location" type="text" required />
+          <div class = 'form-group'>
+            <label for="dropoff-location">Destination</label>
+            <input name="dropoffLocation" id="dropoff-location" type="text" placeholder="Where are you going?" required />
           </div>
 
-          <div>
+          <div class = "form-group">
+            <label for="ride-category" >Ride Type</label>
+              <select id ="ride-category">
+                <option value="all">ALL</option>
+                <option value="1">Standard Rides</option>
+                <option value="2">Premium & Luxuary</option>
+                <option value="3">Group & XL</option>
+                <option value="4">Eco-Friendly</option>
+              </select>
+          </div>
+
+          <div id="available-rides" >
+              <h2>Available Vehicles</h2>
+              <p>Select a vehicle for your trip.</p>
+
+              <div id="ride-results">
+                
+              </div>
+          </div>
+
+          <div class = "form-group">
             <label for="ride-notes">Notes for driver (optional)</label>
-            <textarea name="rideNotes" id="ride-notes" rows="3"></textarea>
+            <textarea name="rideNotes" id="ride-notes" rows="2"></textarea>
           </div>
         </fieldset>
 
         <div>
-          <input type="submit" value="Request Ride" id ="request" />
+          <input type="submit" value="Request Ride" id ="request"  disabled/>
         </div>
       </form>
     </section>
 
     <section>
-      <h2>Current Ride Request</h2>
-      <p><strong>Status:</strong> [status (i.e., pending, finished, etc)]</p>
-      <p><strong>Pickup:</strong> [pickup location] </p>
-      <p><strong>Drop-off:</strong> [drop off location] </p>
-      <p><strong>Requested:</strong> [whenever requested (i.e., date, time, etc)] </p>
-    </section>
+      <h2>Your Activity</h2>
+        <div class="activity-container">
 
-    <section>
-      <h2>Past Rides</h2>
-      <p>Awating info...</p>
-    </section>
+          <a href="#current-ride" class="activity-card">
+            <h3>Current Ride Request</h3>
+            <p>View your current ride</p>
+          </a>
 
-    <section>
-      <h2>Lost Item Reports</h2>
-      <p>Awaiting info...</p>
-    </section>
+          <a href="#past-rides" class="activity-card">
+              <h3>Past Rides</h3>
+              <p>View your previous rides</p>
+          </a>
 
+          <a href="#lost-items" class="activity-card">
+              <h3>Lost Items</h3>
+              <p>Manage your lost item reports</p>
+          </a>
+
+          <a href="settingsPage.html" class="activity-card">
+              <h3>Settings</h3>
+              <p>Manage your account</p>
+          </a>
+
+        </div>
+    </section>
     <nav aria-label="Main">
-      <a href="settingsPage.html">Settings</a>
       <a href="index.html">Log Out</a>
     </nav>
 
