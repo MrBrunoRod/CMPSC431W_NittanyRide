@@ -48,6 +48,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     sessionStorage.setItem("userRole", verifiedRole);
+    sessionStorage.setItem("userEmail", data.user.email);
 
     window.location.href = page;
   } catch (error) {
