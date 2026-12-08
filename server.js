@@ -62,6 +62,110 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+app.post("/api/register", async (req, res) => {
+  const { fullName, email, userPassword, phone, streetAddress, streetZip} = req.body;
+
+  if (typeof fullName !== "string" ||
+      typeof email !== "string" ||
+      typeof userPassword !== "string" ||
+      typeof phone !== "string" ||
+      typeof streetAddress !== "string" ||
+      typeof streetZip !== "string" ||
+      !fullName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !streetAddress.trim()
+    ) {
+      return res.status(400).json({
+        message: "Please fill in all fields."
+      });
+    }
+
+    if (userPassword.length < 8 || !/^[0-9]{5}$/.test(streetZip)) {
+      return res.status(400).json({
+        message: "Password must have at least 8 characters and Zip code must have exactly 5 digits."
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (
+      normalizedEmail.length > 100 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+      fullName.trim().length > 100 ||
+      phone.trim().length > 15 ||
+      streetAddress.trim().length > 100
+    ) {
+      return res.status(400).json({
+        message: "One or more fields contain invalid information."
+      });
+    }
+
+    try {
+      const existingUser = db.prepare(
+        "SELECT email FROM Users WHERE email = ? COLLATE NOCASE"
+      ).get(normalizedEmail);
+
+      if (existingUser) {
+      return res.status(409).json({
+        message: "An account with this email already exists."
+      });
+    }
+
+    const zip = db.prepare(
+      "SELECT zipCode FROM Zipcode WHERE zipCode = ?"
+    ).get(streetZip);
+
+    if (!zip) {
+      return res.status(400).json({
+        message: "Zip code is not available in the database."
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(userPassword, 10);
+
+    const registerUser = db.transaction(() => {
+      db.prepare(`INSERT INTO Users (email, userPassword, fullName, phone, userRole) VALUES (?, ?, ?, ?, ?)`)
+        .run(
+          normalizedEmail,
+          hashedPassword,
+          fullName.trim(),
+          phone.trim(),
+          "rider"
+        );
+
+      db.prepare(`INSERT OR IGNORE INTO Address (street, zipCode) VALUES (?, ?)`)
+        .run(streetAddress.trim(), streetZip);
+
+      db.prepare(`INSERT INTO Rider (email, userRole, streetAddress, streetZip) VALUES (?, ?, ?, ?)`)
+        .run(
+          normalizedEmail,
+          "rider",
+          streetAddress.trim(),
+          streetZip
+        );
+    });
+
+    registerUser();
+
+    return res.status(201).json({
+      message: "Account created successfully!"
+    });
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE" || error.code === "SQLITE_CONSTRAINT_PRIMARYKEY") {
+      return res.status(409).json({
+        message: "An account with this email already exists."
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to create account."
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
