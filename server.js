@@ -97,6 +97,172 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+
+app.post("/api/register", async (req, res) => {
+  const {userRole, fullName, email, userPassword, phone, streetAddress, streetZip, licenseNumber
+  } = req.body;
+
+  // Only riders and drivers can register themselves.
+  if (userRole !== "rider" && userRole !== "driver") {
+    return res.status(400).json({
+      message: "Invalid account type."
+    });
+  }
+
+  // Validate common user fields.
+  if (
+    typeof fullName !== "string" ||
+    typeof email !== "string" ||
+    typeof userPassword !== "string" ||
+    typeof phone !== "string" ||
+    !fullName.trim() ||
+    !email.trim() ||
+    !phone.trim()
+  ) {
+    return res.status(400).json({
+      message: "Please fill in all required fields."
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (
+    normalizedEmail.length > 100 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+    fullName.trim().length > 100 ||
+    phone.trim().length > 15 ||
+    userPassword.length < 8
+  ) {
+    return res.status(400).json({
+      message: "Please provide valid account information."
+    });
+  }
+
+  // Validate rider-specific fields.
+  if (userRole === "rider") {
+    if (
+      typeof streetAddress !== "string" ||
+      typeof streetZip !== "string" ||
+      !streetAddress.trim() ||
+      streetAddress.trim().length > 100 ||
+      !/^[0-9]{5}$/.test(streetZip)
+    ) {
+      return res.status(400).json({
+        message: "Please provide a valid address and ZIP code."
+      });
+    }
+  }
+
+  // Validate driver-specific fields.
+  if (userRole === "driver") {
+    if (
+      typeof licenseNumber !== "string" ||
+      !licenseNumber.trim() ||
+      licenseNumber.trim().length > 100
+    ) {
+      return res.status(400).json({
+        message: "Please enter a valid license number."
+      });
+    }
+  }
+
+  try {
+    // Check for an existing user.
+    const existingUser = db.prepare(`SELECT email FROM Users WHERE email = ? COLLATE NOCASE`).get(normalizedEmail);
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "An account with this email already exists."
+      });
+    }
+
+    if (userRole === "rider") {
+      // The address must reference an existing ZIP code.
+      const zip = db.prepare(`SELECT zipCode FROM Zipcode WHERE zipCode = ?`).get(streetZip);
+
+      if (!zip) {
+        return res.status(400).json({
+          message: "ZIP code is not available in the database."
+        });
+      }
+    }
+
+    if (userRole === "driver") {
+      // License numbers must be unique.
+      const existingDriver = db.prepare(`SELECT email FROM Driver WHERE licenseNumber = ?`).get(licenseNumber.trim());
+
+      if (existingDriver) {
+        return res.status(409).json({
+          message: "This license number is already registered."
+        });
+      }
+    }
+
+    // Hash the password before storing it.
+    const hashedPassword = await bcrypt.hash(userPassword, 10);
+
+    const registerUser = db.transaction(() => {
+
+      // Every account is inserted into Users.
+      db.prepare(`INSERT INTO Users (email, userPassword, fullName, phone, userRole) VALUES (?, ?, ?, ?, ?)`)
+        .run(
+          normalizedEmail,
+          hashedPassword,
+          fullName.trim(),
+          phone.trim(),
+          userRole
+        );
+
+      if (userRole === "rider") {
+        // Insert the address if necessary.
+        db.prepare(`INSERT OR IGNORE INTO Address (street, zipCode) VALUES (?, ?)`)
+          .run(streetAddress.trim(), streetZip);
+
+        // Create the rider profile.
+        db.prepare(`INSERT INTO Rider (email, userRole, streetAddress, streetZip) VALUES (?, ?, ?, ?)`)
+          .run(
+            normalizedEmail,
+            "rider",
+            streetAddress.trim(),
+            streetZip
+        );
+
+      } else if (userRole === "driver") {
+        // Create the driver profile with a zero balance.
+        db.prepare(`INSERT INTO Driver (email, userRole, licenseNumber, balance) VALUES (?, ?, ?, ?)`)
+          .run(
+            normalizedEmail,
+            "driver",
+            licenseNumber.trim(),
+            0
+        );
+      }
+    });
+
+    registerUser();
+
+    return res.status(201).json({
+      message: "Account created successfully!"
+    });
+
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    if (
+      error.code === "SQLITE_CONSTRAINT_UNIQUE" || error.code === "SQLITE_CONSTRAINT_PRIMARYKEY"
+    ) {
+      return res.status(409).json({
+        message: "An account with this email or license number already exists."
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to create account."
+    });
+  }
+});
+
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
