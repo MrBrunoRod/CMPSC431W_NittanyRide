@@ -171,6 +171,10 @@ body {
   text-align: center;
 }
 
+#register-form [hidden] {
+  display: none !important;
+}
+
 #register-message {
   color: #b91c1c;
 }
