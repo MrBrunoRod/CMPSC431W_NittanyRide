@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,15 +10,14 @@
     <link rel="stylesheet" href="../CSS/index.css">
 
     <script src="../JavaScript/login.js" defer></script>
+    <script src="../JavaScript/register.js" defer></script>
 </head>
 
 <body>
     <main id="login-page">
 
         <div class="logo-container">
-            <img src="../image/image.png"
-              alt="NittanyRide Logo"
-              class="nittanyride-logo">
+            <img src="../image/image.png" alt="NittanyRide Logo" class="nittanyride-logo">
         </div>
 
         <form id="login-form" method="POST">
@@ -31,8 +29,7 @@
                 <div>
                     <label for="user-role">I am a</label>
 
-                    <select name="userRole" id="user-role"
-                            autocomplete="off" required>
+                    <select name="userRole" id="user-role" autocomplete="off" required>
 
                         <option value="" disabled selected>
                             Select account type
@@ -48,23 +45,15 @@
                 <div>
                     <label for="email">Email</label>
 
-                    <input name="email"
-                           id="email"
-                           type="email"
-                           autocomplete="email"
-                           placeholder="you@example.com"
-                           required />
+                    <input name="email" id="email" type="email" autocomplete="email" placeholder="you@example.com"
+                        required />
                 </div>
 
                 <div>
                     <label for="user-password">Password</label>
 
-                    <input name="userPassword"
-                           id="user-password"
-                           type="password"
-                           autocomplete="current-password"
-                           placeholder="Password123"
-                           required />
+                    <input name="userPassword" id="user-password" type="password" autocomplete="current-password"
+                        placeholder="Password123" required />
                 </div>
 
             </fieldset>
@@ -73,12 +62,80 @@
                 <p id="error-message"></p>
             </div>
 
+
             <div id="signin-button">
                 <input type="submit" value="Sign In" />
             </div>
 
-        </form>
+        </form> <!-- Close the login form here -->
 
+        <div id="register-button-container">
+            <p>Don't have an account?</p>
+            <button type="button" id="open-register">
+                Create Account
+            </button>
+        </div>
+
+        <dialog id="register-dialog">
+            <form id="register-form">
+                <h2>Create an Account</h2>
+
+                <div>
+                    <label for="register-role">Account Type</label>
+                    <select id="register-role" required>
+                        <option value="" disabled selected>Selected account type</option>
+                        <option value="rider">Rider</option>
+                        <option value="driver">Driver</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" required />
+                </div>
+
+                <div>
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" autocomplete="email" required />
+                </div>
+
+                <div>
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" autocomplete="new-password" minlength="8" required />
+                </div>
+
+                <div>
+                    <label for="register-phone">Phone Number</label>
+                    <input type="tel" id="register-phone" required />
+                </div>
+
+                <div id="rider-fields" hidden>
+                    <div>
+                        <label for="register-address">Street Address</label>
+                        <input type="text" id="register-address"/>
+                    </div>
+
+                    <div>
+                        <label for="register-zip">Zip Code</label>
+                        <input type="text" id="register-zip" pattern="[0-9]{5}" maxlength="5"/>
+                    </div>
+                </div>
+
+                <div id="driver-fields" hidden>
+                    <div>
+                        <label for="register-license">Driver's License Number</label>
+                        <input type="text" id="register-license"/>
+                    </div>
+                </div>
+
+                <p id="register-message" role="status" aria-live="polite"></p>
+
+                <div>
+                    <button type="submit">Register</button>
+                    <button type="button" id="close-register">Cancel</button>
+                </div>
+            </form>
+        </dialog>
     </main>
 </body>
 
