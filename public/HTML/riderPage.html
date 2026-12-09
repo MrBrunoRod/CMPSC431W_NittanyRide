@@ -17,7 +17,7 @@
   <main>
     <section class="ride-section">
 
-      <div class = "welcome-header">
+      <div class="welcome-header">
         <h2>Welcome to the NittanyRide</h2>
         <p>Rider · [user email here]</p>
         <h2></h2>
@@ -27,73 +27,127 @@
         <fieldset>
           <h2>Find your ride</h2>
 
-          <div class = 'form-group'>
+          <div class='form-group'>
             <label for="pickup-spot">Pickup spot</label>
             <input name="pickupspot" id="pickup-spot" type="text" placeholder="Enter pickup spot" required />
           </div>
 
-          <div class = 'form-group'>
+          <div class='form-group'>
             <label for="dropoff-location">Destination</label>
-            <input name="dropoffLocation" id="dropoff-location" type="text" placeholder="Where are you going?" required />
+            <input name="dropoffLocation" id="dropoff-location" type="text" placeholder="Where are you going?"
+              required />
           </div>
 
-          <div class = "form-group">
-            <label for="ride-category" >Ride Type</label>
-              <select id ="ride-category">
-                <option value="all">ALL</option>
-                <option value="1">Standard Rides</option>
-                <option value="2">Premium & Luxuary</option>
-                <option value="3">Group & XL</option>
-                <option value="4">Eco-Friendly</option>
-              </select>
+          <div class="form-group">
+            <label for="ride-category">Ride Type</label>
+            <select id="ride-category">
+              <option value="all">ALL</option>
+              <option value="1">Standard Rides</option>
+              <option value="2">Premium & Luxuary</option>
+              <option value="3">Group & XL</option>
+              <option value="4">Eco-Friendly</option>
+            </select>
           </div>
 
-          <div id="available-rides" >
-              <h2>Available Vehicles</h2>
-              <p>Select a vehicle for your trip.</p>
+          <div id="available-rides">
+            <h2>Available Vehicles</h2>
+            <p>Select a vehicle for your trip.</p>
 
-              <div id="ride-results">
-                
-              </div>
+            <div id="ride-results">
+
+            </div>
           </div>
 
-          <div class = "form-group">
+          <div class="form-group">
             <label for="ride-notes">Notes for driver (optional)</label>
             <textarea name="rideNotes" id="ride-notes" rows="2"></textarea>
           </div>
         </fieldset>
 
         <div>
-          <input type="submit" value="Request Ride" id ="request"  disabled/>
+          <input type="submit" value="Request Ride" id="request" disabled />
         </div>
       </form>
+
+      <!-- Offering details popup -->
+      <dialog id="offering-dialog">
+        <h2>Offering Details</h2>
+
+        <div id="offering-info"></div>
+
+        <button type="button" id="close-offering">
+          Close
+        </button>
+      </dialog>
+
+      <!-- Checkout popup -->
+
+      <dialog id="checkout-dialog">
+        <form id="checkout-form">
+          <h2>Confirm Your Ride Request</h2>
+
+          <!-- Display selected ride information -->
+          <section>
+            <h3>Ride Summary</h3>
+            <div id="checkout-summary"></div>
+          </section>
+
+          <!-- Saved payment methods -->
+          <fieldset>
+            <legend>Payment Method</legend>
+
+            <div>
+              <label for="payment-option">Select a Payment Method</label>
+
+              <select id="payment-option" required>
+                <option value="" disabled selected>
+                  Choose a saved payment method
+                </option>
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- Display checkout errors -->
+          <p id="checkout-message" role="status" aria-live="polite"></p>
+
+          <div class="checkout-buttons">
+            <button type="submit" id="confirm-request">
+              Confirm Ride Request
+            </button>
+
+            <button type="button" id="cancel-checkout">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </dialog>
     </section>
 
     <section>
       <h2>Your Activity</h2>
-        <div class="activity-container">
+      <div class="activity-container">
 
-          <a href="#current-ride" class="activity-card">
-            <h3>Current Ride Request</h3>
-            <p>View your current ride</p>
-          </a>
+        <a href="#current-ride" class="activity-card">
+          <h3>Current Ride Request</h3>
+          <p>View your current ride</p>
+        </a>
 
-          <a href="#past-rides" class="activity-card">
-              <h3>Past Rides</h3>
-              <p>View your previous rides</p>
-          </a>
+        <a href="#past-rides" class="activity-card">
+          <h3>Past Rides</h3>
+          <p>View your previous rides</p>
+        </a>
 
-          <a href="#lost-items" class="activity-card">
-              <h3>Lost Items</h3>
-              <p>Manage your lost item reports</p>
-          </a>
+        <a href="#lost-items" class="activity-card">
+          <h3>Lost Items</h3>
+          <p>Manage your lost item reports</p>
+        </a>
 
-          <a href="settingsPage.html" class="activity-card">
-              <h3>Settings</h3>
-              <p>Manage your account</p>
-          </a>
+        <a href="settingsPage.html" class="activity-card">
+          <h3>Settings</h3>
+          <p>Manage your account</p>
+        </a>
 
-        </div>
+      </div>
     </section>
     <nav aria-label="Main">
       <a href="index.html">Log Out</a>

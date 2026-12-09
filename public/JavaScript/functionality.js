@@ -4,6 +4,22 @@ const availableRides = document.getElementById("available-rides");
 const rideResults = document.getElementById("ride-results");
 const requestButton = document.getElementById("request");
 
+const offeringDialog = document.getElementById("offering-dialog");
+const closeOffering = document.getElementById("close-offering");
+const checkoutDialog = document.getElementById("checkout-dialog");
+const cancelCheckout = document.getElementById("cancel-checkout");
+const rideRequestForm = document.getElementById("ride-request-form");
+
+const offeringInfo = document.getElementById("offering-info");
+const checkoutSummary = document.getElementById("checkout-summary");
+const checkoutMessage = document.getElementById("checkout-message");
+const paymentOption = document.getElementById("payment-option");
+const newCardFields = document.getElementById("new-card-fields");
+
+const cardNumberInput = document.getElementById("card-number");
+const cardTypeInput = document.getElementById("card-type");
+const expirationInput = document.getElementById("expiration-date");
+
 let selectedOfferingID = null;
 let currentOfferings = [];
 
@@ -35,6 +51,44 @@ sortSelect.id = "ride-sort";
 sortContainer.append(sortLabel, sortSelect);
 rideResults.before(sortContainer);
 
+function addInfo(container, label, value) {
+  const paragraph = document.createElement("p");
+
+  const strong = document.createElement("strong");
+  strong.textContent = `${label}: `;
+
+  paragraph.append(strong, document.createTextNode(String(value)));
+
+  container.appendChild(paragraph);
+}
+
+
+function displayOfferingDetails(offering) {
+  // Remove previously displayed offering information.
+  offeringInfo.replaceChildren();
+
+  const vehicleName = [
+    offering.vehicleYear,
+    offering.make,
+    offering.model
+  ].filter(Boolean).join(" ");
+
+  addInfo(offeringInfo, "Driver", offering.driverName);
+  addInfo(offeringInfo, "Vehicle", vehicleName);
+  addInfo(offeringInfo, "Color", offering.color);
+  addInfo(offeringInfo, "License Plate", offering.plateNumber);
+  addInfo(offeringInfo, "Available Seats", offering.availableSeats);
+  addInfo(offeringInfo, "Vehicle Capacity", offering.seatCapacity);
+  addInfo(
+    offeringInfo,
+    "Fare",
+    `$${Number(offering.fareRate).toFixed(2)}`
+  );
+
+  offeringDialog.showModal();
+}
+
+
 function renderOfferings() {
   const sortBy = sortSelect.value;
   //sorts the color alphabetically
@@ -45,7 +99,7 @@ function renderOfferings() {
     //compares the following feilds with each other
     const fields = {
       price: "fareRate",
-      seats: "seatCapacity",
+      seats: "availableSeats",
       year: "vehicleYear",
     };
     const field = fields[sortBy];
@@ -84,7 +138,7 @@ function renderOfferings() {
     color.textContent = offering.color ?? "Color not listed";
     //changes the text to the seatings if aviable 
     const seats = document.createElement("span");
-    seats.textContent = `${offering.seatCapacity ?? "N/A"} seats`;
+    seats.textContent = `${offering.availableSeats ?? "N/A"} seats`;
     //changes the text to the fairRate if aviable 
     const fare = document.createElement("strong");
     fare.className = "vehicle-card__fare";
@@ -93,6 +147,11 @@ function renderOfferings() {
     facts.append(color, seats);
     details.append(vehicleName, facts, fare);
     card.append(radio, details);
+
+    card.addEventListener("click", () => {
+      displayOfferingDetails(offering)
+    });
+
     rideResults.append(card);
   });
 }
@@ -145,4 +204,172 @@ rideCategory.addEventListener("change", async () => {
   }
 });
 
+closeOffering.addEventListener("click", () => {
+  offeringDialog.close();
+})
 
+rideRequestForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const offering = getSelectedOffering();
+
+  if (!offering) {
+    alert("Please select an offering.");
+    return;
+  }
+
+  checkoutMessage.textContent = "";
+
+  displayCheckoutSummary(offering);
+
+  try {
+    await loadPaymentMethods();
+    checkoutDialog.showModal();
+  } catch (error) {
+    console.error(error);
+    alert("Unable to load payment methods.");
+  }
+});
+
+cancelCheckout.addEventListener("click", () => {
+  checkoutDialog.close();
+});
+
+function getSelectedOffering() {
+  return currentOfferings.find(
+    (offering) =>
+      String(offering.offeringID) === String(selectedOfferingID)
+  );
+}
+
+function displayCheckoutSummary(offering) {
+  checkoutSummary.replaceChildren();
+
+  const vehicleName = [
+    offering.vehicleYear,
+    offering.make,
+    offering.model
+  ].filter(Boolean).join(" ");
+
+  addInfo(checkoutSummary, "Driver", offering.driverName);
+  addInfo(checkoutSummary, "Vehicle", vehicleName);
+  addInfo(checkoutSummary, "Seats Requested", 1);
+
+  addInfo(
+    checkoutSummary,
+    "Fare",
+    `$${Number(offering.fareRate).toFixed(2)}`
+  );
+
+  addInfo(
+    checkoutSummary,
+    "Total",
+    `$${Number(offering.fareRate).toFixed(2)}`
+  );
+}
+
+async function loadPaymentMethods() {
+  paymentOption.replaceChildren();
+
+  const placeholder = new Option(
+    "Choose a saved payment method",
+    "",
+    true,
+    true
+  );
+
+  placeholder.disabled = true;
+  paymentOption.add(placeholder);
+
+  const response = await fetch("/api/payment-methods");
+
+  if (!response.ok) {
+    throw new Error("Could not retrieve payment methods.");
+  }
+
+  const methods = await response.json();
+
+  for (const method of methods) {
+    const label = method.isDemo
+      ? `Demo ${method.cardType}`
+      : `${method.cardType} ending in ${method.last4}`;
+
+    paymentOption.add(
+      new Option(label, method.paymentID)
+    );
+  }
+}
+
+paymentOption.addEventListener("change", () => {
+  const enteringNewCard = paymentOption.value === "new";
+
+  newCardFields.hidden = !enteringNewCard;
+
+  cardNumberInput.required = enteringNewCard;
+  cardTypeInput.required = enteringNewCard;
+  expirationInput.required = enteringNewCard;
+
+  if (!enteringNewCard) {
+    cardNumberInput.value = "";
+    cardTypeInput.value = "";
+    expirationInput.value = "";
+  }
+});
+
+const checkoutForm = document.getElementById("checkout-form");
+const confirmRequest = document.getElementById("confirm-request");
+
+checkoutForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const offering = getSelectedOffering();
+
+  if (!offering) {
+    checkoutMessage.textContent = "Please select a ride.";
+    return;
+  }
+
+  confirmRequest.disabled = true;
+  checkoutMessage.textContent = "Confirming your request...";
+
+  try {
+    const response = await fetch("/api/ride-requests", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        offeringID: offering.offeringID,
+        paymentID: Number(paymentOption.value)
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      checkoutMessage.textContent = data.message;
+      return;
+    }
+
+    checkoutDialog.close();
+
+    alert(`Ride request confirmed! Order ID: ${data.orderID}`);
+
+    selectedOfferingID = null;
+    requestButton.disabled = true;
+
+    rideRequestForm.reset();
+    checkoutForm.reset();
+
+    // Reload available rides.
+    rideCategory.dispatchEvent(new Event("change"));
+
+  } catch (error) {
+    console.error("Checkout error:", error);
+
+    checkoutMessage.textContent =
+      "The request status is uncertain. Check your orders before retrying.";
+  } finally {
+    confirmRequest.disabled = false;
+  }
+});

@@ -77,15 +77,17 @@ try {
   );
 
   CREATE TABLE IF NOT EXISTS Offering (
-    offeringID      INTEGER           PRIMARY KEY AUTOINCREMENT,
-    vehiclePlate    VARCHAR(10)       NOT NULL,
-    categoryID      INTEGER           NOT NULL,
-    fareRate        DECIMAL(8,2)      NOT NULL,
-    offerStatus     VARCHAR(10)       NOT NULL DEFAULT 'open',
-    FOREIGN KEY (vehiclePlate)
-      REFERENCES Vehicle (plateNumber),
-    FOREIGN KEY (categoryID)
-      REFERENCES Category (categoryID)
+      offeringID      INTEGER           PRIMARY KEY AUTOINCREMENT,
+      vehiclePlate    VARCHAR(10)       NOT NULL,
+      categoryID      INTEGER           NOT NULL,
+      fareRate        DECIMAL(8,2)      NOT NULL,
+      availableSeats  INTEGER           NOT NULL DEFAULT 0
+                                        CHECK (availableSeats >= 0),
+      offerStatus     VARCHAR(10)       NOT NULL DEFAULT 'open',
+      FOREIGN KEY (vehiclePlate)
+        REFERENCES Vehicle (plateNumber),
+      FOREIGN KEY (categoryID)
+        REFERENCES Category (categoryID)
   );
 
   CREATE TABLE IF NOT EXISTS RiderOrder (

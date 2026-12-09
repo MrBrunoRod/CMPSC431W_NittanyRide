@@ -278,3 +278,40 @@ legend {
   white-space: nowrap;
 }
 
+#offering-dialog,
+#checkout-dialog {
+  width: min(90%, 450px);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 25px;
+  border: none;
+  border-radius: 12px;
+}
+
+#offering-dialog::backdrop,
+#checkout-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+#checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#checkout-form input,
+#checkout-form select {
+  padding: 10px;
+}
+
+#new-card-fields {
+  margin-top: 15px;
+}
+
+#new-card-fields[hidden] {
+  display: none !important;
+}
+
+#checkout-message {
+  color: #b91c1c;
+}

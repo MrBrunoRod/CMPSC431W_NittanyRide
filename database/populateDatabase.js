@@ -97,11 +97,24 @@ const populateDatabase = async () => {
         }
       }
 
-      for (const { tableName, records } of tableData) {
-        insertRecords(tableName, records);
-      }
+      
+    for (const { tableName, records } of tableData) {
+      insertRecords(tableName, records);
+    }
 
-      const violations = db.prepare("PRAGMA foreign_key_check").all();
+    db.prepare(`UPDATE Offering SET availableSeats = (SELECT v.seatCapacity FROM Vehicle AS v WHERE v.plateNumber = Offering.vehiclePlate)`)
+      .run();
+
+    db.prepare(`UPDATE Offering SET offerStatus = '2' WHERE availableSeats = 0 AND offerStatus = 'open'`)
+      .run();
+
+    const violations = db.prepare("PRAGMA foreign_key_check").all();
+
+    if (violations.length > 0) {
+      throw new Error(
+        `Found ${violations.length} foreign key violations.`
+      );
+    }
 
       if (violations.length > 0) {
         throw new Error(`Found ${violations.length} foreign key violation.`);
