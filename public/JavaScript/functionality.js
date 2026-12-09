@@ -20,6 +20,11 @@ const cardNumberInput = document.getElementById("card-number");
 const cardTypeInput = document.getElementById("card-type");
 const expirationInput = document.getElementById("expiration-date");
 
+const currentRideDialog = document.getElementById("current-ride-dialog");
+const currentRideInfo = document.getElementById("current-ride-info");
+const currentRideLink = document.getElementById("current-ride-link");
+const closeCurrentRide = document.getElementById("close-current-ride");
+
 let selectedOfferingID = null;
 let currentOfferings = [];
 
@@ -61,6 +66,50 @@ function addInfo(container, label, value) {
 
   container.appendChild(paragraph);
 }
+async function loadCurrentRide() {
+  currentRideInfo.textContent = "Loading your current ride...";
+
+  try {
+    const response = await fetch("/api/current-ride", { cache: "no-store" });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not load your current ride.");
+    }
+
+    currentRideInfo.replaceChildren();
+
+    if (!data.ride) {
+      currentRideInfo.textContent = "You do not have a current ride request.";
+      return;
+    }
+
+    const ride = data.ride;
+    const vehicle = [ride.vehicleYear, ride.make, ride.model]
+      .filter(Boolean)
+      .join(" ");
+
+    addInfo(currentRideInfo, "Request", `#${ride.orderID}`);
+    addInfo(currentRideInfo, "Status", ride.orderStatus);
+    addInfo(currentRideInfo, "Ride type", ride.categoryName);
+    addInfo(currentRideInfo, "Driver", ride.driverName);
+    addInfo(currentRideInfo, "Vehicle", `${vehicle} · ${ride.color}`);
+    addInfo(currentRideInfo, "Total", `$${Number(ride.totalAmount).toFixed(2)}`);
+  } catch (error) {
+    console.error("Current ride error:", error);
+    currentRideInfo.textContent = error.message;
+  }
+}
+
+currentRideLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  currentRideDialog.showModal();
+  loadCurrentRide();
+});
+
+closeCurrentRide.addEventListener("click", () => {
+  currentRideDialog.close();
+});
 
 
 function displayOfferingDetails(offering) {
