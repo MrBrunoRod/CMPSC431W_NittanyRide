@@ -29,6 +29,7 @@ app.use(
 );
 
 app.use("/api", require("./routes/profile"));
+app.use("/api", require("./routes/driver"));
 
 app.use(express.static(path.join(__dirname, "public")));
 

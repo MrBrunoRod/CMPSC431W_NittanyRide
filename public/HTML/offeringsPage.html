@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Ride Offerings</title>
+    <link rel="stylesheet" href="../CSS/offeringsPage.css">
+    <script src="../JavaScript/offerings.js" defer></script>
+</head>
+<body>
+    <main class="box">
+        <h2>My Ride Offerings</h2>
+
+        <section>
+            <h3 id="formTitle">Publish a new offering</h3>
+            <form id="offeringForm">
+                <label for="offVehicle">Vehicle</label>
+                <select id="offVehicle" required></select>
+
+                <label for="offCategory">Ride-type category</label>
+                <select id="offCategory" required></select>
+
+                <label for="offFare">Fare rate ($)</label>
+                <input id="offFare" type="number" min="0.01" step="0.01" required>
+
+                <label for="offZone">Pickup zone (optional)</label>
+                <input id="offZone" maxlength="50">
+
+                <label for="offDescription">Description (optional)</label>
+                <textarea id="offDescription" rows="3" maxlength="300"></textarea>
+
+                <p id="offMessage"></p>
+                <button type="submit" id="offSubmit">Publish offering</button>
+                <button type="button" id="offCancel" class="secondary" hidden>Cancel edit</button>
+            </form>
+        </section>
+
+        <section>
+            <h3>My offerings</h3>
+            <div id="offeringList"></div>
+        </section>
+
+        <nav aria-label="Main">
+            <a href="driverPage.html">Return</a>
+            <a href="index.html">Log Out</a>
+        </nav>
+    </main>
+    
+</body>
+</html>
