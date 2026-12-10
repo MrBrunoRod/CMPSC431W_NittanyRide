@@ -3,7 +3,7 @@ const rideCategory = document.getElementById("ride-category");
 const availableRides = document.getElementById("available-rides");
 const rideResults = document.getElementById("ride-results");
 const requestButton = document.getElementById("request");
-
+//Checkout/Offfering
 const offeringDialog = document.getElementById("offering-dialog");
 const closeOffering = document.getElementById("close-offering");
 const checkoutDialog = document.getElementById("checkout-dialog");
@@ -19,11 +19,12 @@ const newCardFields = document.getElementById("new-card-fields");
 const cardNumberInput = document.getElementById("card-number");
 const cardTypeInput = document.getElementById("card-type");
 const expirationInput = document.getElementById("expiration-date");
-
+//For Current
 const currentRideDialog = document.getElementById("current-ride-dialog");
 const currentRideInfo = document.getElementById("current-ride-info");
 const currentRideLink = document.getElementById("current-ride-link");
 const closeCurrentRide = document.getElementById("close-current-ride");
+
 
 let selectedOfferingID = null;
 let currentOfferings = [];
@@ -56,6 +57,7 @@ sortSelect.id = "ride-sort";
 sortContainer.append(sortLabel, sortSelect);
 rideResults.before(sortContainer);
 
+//container to add information
 function addInfo(container, label, value) {
   const paragraph = document.createElement("p");
 
@@ -66,13 +68,15 @@ function addInfo(container, label, value) {
 
   container.appendChild(paragraph);
 }
+//Gettting the current ride we requested
 async function loadCurrentRide() {
   currentRideInfo.textContent = "Loading your current ride...";
-
+  //sending a request for the data however we are storing the data temporarily
   try {
     const response = await fetch("/api/current-ride", { cache: "no-store" });
+    //parse it into json
     const data = await response.json();
-
+    //error handling
     if (!response.ok) {
       throw new Error(data.message || "Could not load your current ride.");
     }
@@ -88,7 +92,7 @@ async function loadCurrentRide() {
     const vehicle = [ride.vehicleYear, ride.make, ride.model]
       .filter(Boolean)
       .join(" ");
-
+    //Inserting information into the Current Ride dialog
     addInfo(currentRideInfo, "Request", `#${ride.orderID}`);
     addInfo(currentRideInfo, "Status", ride.orderStatus);
     addInfo(currentRideInfo, "Ride type", ride.categoryName);
@@ -100,18 +104,18 @@ async function loadCurrentRide() {
     currentRideInfo.textContent = error.message;
   }
 }
-
+//Listens for a click on the current ride request to show us the information
 currentRideLink.addEventListener("click", (event) => {
   event.preventDefault();
   currentRideDialog.showModal();
   loadCurrentRide();
 });
-
+//closes the information when the close button is clicked
 closeCurrentRide.addEventListener("click", () => {
   currentRideDialog.close();
 });
 
-
+//Full information of the ride
 function displayOfferingDetails(offering) {
   // Remove previously displayed offering information.
   offeringInfo.replaceChildren();
@@ -140,7 +144,8 @@ function displayOfferingDetails(offering) {
 
 function renderOfferings() {
   const sortBy = sortSelect.value;
-  //sorts the color alphabetically
+  //sorts a copy  of the offering
+  // sorts the color alphabetically
   const sortedOfferings = [...currentOfferings].sort((a, b) => {
     if (sortBy === "color") {
       return String(a.color ?? "").localeCompare(String(b.color ?? ""));
@@ -224,6 +229,8 @@ rideCategory.addEventListener("change", async () => {
     rideResults.textContent = "Select a ride type to see available vehicles.";
     return;
   }
+
+
   rideResults.textContent = "Loading available vehicles...";
 
   //sends the server a request to access the data
@@ -253,6 +260,10 @@ rideCategory.addEventListener("change", async () => {
   }
 });
 
+// Load search results when the page first opens
+rideCategory.dispatchEvent(new Event("change"));
+
+//closes offering on click
 closeOffering.addEventListener("click", () => {
   offeringDialog.close();
 })
@@ -261,7 +272,7 @@ rideRequestForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const offering = getSelectedOffering();
-
+  //error handling
   if (!offering) {
     alert("Please select an offering.");
     return;
@@ -291,6 +302,7 @@ function getSelectedOffering() {
   );
 }
 
+//Checkout summary display
 function displayCheckoutSummary(offering) {
   checkoutSummary.replaceChildren();
 
@@ -299,24 +311,22 @@ function displayCheckoutSummary(offering) {
     offering.make,
     offering.model
   ].filter(Boolean).join(" ");
-
+  //inserting the info
   addInfo(checkoutSummary, "Driver", offering.driverName);
   addInfo(checkoutSummary, "Vehicle", vehicleName);
   addInfo(checkoutSummary, "Seats Requested", 1);
-
   addInfo(
     checkoutSummary,
     "Fare",
     `$${Number(offering.fareRate).toFixed(2)}`
   );
-
   addInfo(
     checkoutSummary,
     "Total",
     `$${Number(offering.fareRate).toFixed(2)}`
   );
 }
-
+//loads options that could be used to pay
 async function loadPaymentMethods() {
   paymentOption.replaceChildren();
 
@@ -329,7 +339,7 @@ async function loadPaymentMethods() {
 
   placeholder.disabled = true;
   paymentOption.add(placeholder);
-
+  //
   const response = await fetch("/api/payment-methods");
 
   if (!response.ok) {
@@ -349,6 +359,7 @@ async function loadPaymentMethods() {
   }
 }
 
+//toggles whether the new-card fields are required
 paymentOption.addEventListener("change", () => {
   const enteringNewCard = paymentOption.value === "new";
 
@@ -368,6 +379,7 @@ paymentOption.addEventListener("change", () => {
 const checkoutForm = document.getElementById("checkout-form");
 const confirmRequest = document.getElementById("confirm-request");
 
+//submits the ride request and handles the server response
 checkoutForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -380,7 +392,7 @@ checkoutForm.addEventListener("submit", async (event) => {
 
   confirmRequest.disabled = true;
   checkoutMessage.textContent = "Confirming your request...";
-
+  //send the selected offering and payment to the server
   try {
     const response = await fetch("/api/ride-requests", {
       method: "POST",
@@ -392,7 +404,7 @@ checkoutForm.addEventListener("submit", async (event) => {
         paymentID: Number(paymentOption.value)
       })
     });
-
+    //pase json
     const data = await response.json();
 
     if (!response.ok) {
@@ -401,7 +413,7 @@ checkoutForm.addEventListener("submit", async (event) => {
     }
 
     checkoutDialog.close();
-
+    //alert confirming everything been done with the order ID
     alert(`Ride request confirmed! Order ID: ${data.orderID}`);
 
     selectedOfferingID = null;

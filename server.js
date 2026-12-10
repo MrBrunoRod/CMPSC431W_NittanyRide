@@ -111,6 +111,7 @@ app.get("/api/offerings", (req, res) => {
 //Current rides
 app.get("/api/current-ride", requireRider, (req, res) => {
   try {
+    //Build a query vehicle details
     const ride = db.prepare(`
       SELECT
         ro.orderID,
