@@ -19,7 +19,6 @@
 
       <div class="welcome-header">
         <h2>Welcome to the NittanyRide</h2>
-        <p>Rider · [user email here]</p>
         <h2></h2>
       </div>
 
@@ -54,7 +53,6 @@
             <p>Select a vehicle for your trip.</p>
 
             <div id="ride-results">
-
             </div>
           </div>
 
@@ -126,8 +124,7 @@
     <section>
       <h2>Your Activity</h2>
       <div class="activity-container">
-
-        <a href="#current-ride" class="activity-card">
+        <a href="#current-ride" id="current-ride-link" class="activity-card">
           <h3>Current Ride Request</h3>
           <p>View your current ride</p>
         </a>
@@ -146,9 +143,15 @@
           <h3>Settings</h3>
           <p>Manage your account</p>
         </a>
-
       </div>
+
+      <dialog id="current-ride-dialog">
+        <h3>Current Ride</h3>
+        <div id="current-ride-info"></div>
+        <button type="button" id="close-current-ride">Close</button>
+      </dialog>
     </section>
+    
     <nav aria-label="Main">
       <a href="index.html">Log Out</a>
     </nav>

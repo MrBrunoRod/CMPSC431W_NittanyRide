@@ -108,6 +108,43 @@ app.get("/api/offerings", (req, res) => {
 });
 //////
 
+//Current rides
+app.get("/api/current-ride", requireRider, (req, res) => {
+  try {
+    //Build a query vehicle details
+    const ride = db.prepare(`
+      SELECT
+        ro.orderID,
+        ro.orderStatus,
+        ro.totalAmount,
+        o.fareRate,
+        c.categoryName,
+        v.make,
+        v.model,
+        v.vehicleYear,
+        v.color,
+        u.fullName AS driverName
+      FROM RiderOrder AS ro
+      JOIN Offering AS o ON ro.offeringID = o.offeringID
+      JOIN Vehicle AS v ON o.vehiclePlate = v.plateNumber
+      JOIN Category AS c ON o.categoryID = c.categoryID
+      JOIN Driver AS d ON v.driverEmail = d.email
+      JOIN Users AS u ON d.email = u.email
+      WHERE ro.riderEmail = ?
+        AND ro.orderStatus IN ('pending', 'accepted', 'in_progress')
+      ORDER BY ro.orderID DESC
+      LIMIT 1
+    `).get(req.session.user.email);
+
+    return res.json({ ride: ride ?? null });
+  } catch (error) {
+    console.error("Current ride lookup error:", error);
+    return res.status(500).json({ message: "Could not load your current ride." });
+  }
+});
+///
+
+
 app.post("/api/login", async (req, res) => {
   const { email, userPassword, userRole } = req.body;
 
