@@ -13,7 +13,7 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     background:
         linear-gradient(rgba(15, 16, 40, 0.38), rgba(15, 16, 40, 0.58)),
-        url("../image/Nittany.png") center / cover no-repeat fixed;
+        url("../image/2.png") center / cover no-repeat fixed;
 }
 
 #login-page {
@@ -181,4 +181,11 @@ body {
 
 #register-sentence {
     color: rgb(255, 255, 255);
+}
+
+.nittanyride-logo {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
 }

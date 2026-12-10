@@ -494,7 +494,7 @@ app.post("/api/ride-requests", requireRider, (req, res) => {
           `
         INSERT INTO RiderOrder
           (riderEmail, offeringID, cardNumber, totalAmount, orderStatus)
-        VALUES (?, ?, ?, ?, 'completed')
+        VALUES (?, ?, ?, ?, 'pending')
       `,
         )
         .run(riderEmail, offeringID, payment.cardNumber, offering.fareRate);
